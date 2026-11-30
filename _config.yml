@@ -39,6 +39,17 @@ kramdown:
       line_numbers: true
       start_line: 1
 
+# astro 源码带有 --- 分隔，Jekyll 会把它当成 front matter
+exclude:
+  - astro
+  - Gemfile
+  - Gemfile.lock
+  - node_modules
+  - vendor/bundle/
+  - vendor/cache/
+  - vendor/gems/
+  - vendor/ruby/
+
 # Layout
 defaults:
   -

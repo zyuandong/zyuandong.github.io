@@ -19,7 +19,7 @@ jobs:
         with:
           path: astro
           node-version: 22
-          package-manager: pnpm
+          package-manager: pnpm@10.32.1
 
   deploy:
     needs: build
