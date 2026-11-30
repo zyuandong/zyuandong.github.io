@@ -1,0 +1,126 @@
+---
+import '../styles/code.css';
+import SiteHeader from '../components/SiteHeader.astro';
+import SearchBox from '../components/SearchBox.astro';
+import RecentUpdate from '../components/RecentUpdate.astro';
+import TrendingTags from '../components/TrendingTags.astro';
+import SearchPanel from '../components/SearchPanel.astro';
+import {
+  buildSearchIndex,
+  getPublishedPosts,
+  recentPosts,
+  trendingTags,
+} from '../lib/posts';
+
+interface Props {
+  title: string;
+  alias?: string;
+  current?: string;
+  showToc?: boolean;
+}
+
+const { title, alias, current, showToc = false } = Astro.props;
+const posts = await getPublishedPosts();
+const search = await buildSearchIndex();
+---
+
+<!doctype html>
+<html>
+  <head>
+    <title>{title} | zyuandong's Blog</title>
+    <meta http-equiv="content-type" content="text/html; charset=utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+    <script is:inline>
+      document.documentElement.setAttribute('data-theme', localStorage.getItem('theme') || 'light');
+    </script>
+    <link rel="stylesheet" type="text/css" href="/assets/css/normalize.css" />
+    <link rel="stylesheet" type="text/css" href="/assets/css/fonts.css" />
+    <link rel="stylesheet" type="text/css" href="/assets/css/emoji.css" />
+    <link rel="stylesheet" type="text/css" href="/assets/rouge/styles/github.css" />
+    <link rel="stylesheet" type="text/css" href="/assets/css/common.css" />
+    <link rel="stylesheet" href="/assets/css/gitalk.css" />
+    <link rel="shortcut icon" type="image/vnd.microsoft.icon" href="/assets/img/coding.ico" />
+    <script src="/assets/js/gitalk.min.js" is:inline></script>
+    <script is:inline>
+      window.MathJax = {
+        tex: {
+          inlineMath: [['$', '$']],
+        },
+        options: {
+          skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre'],
+        },
+      };
+    </script>
+    <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js" is:inline></script>
+  </head>
+  <body>
+    <SiteHeader current={current} heading={alias || title} />
+
+    <div id="site-scroll">
+      <div id="site-container">
+        <div class="container">
+          <div id="main" class:list={[{ 'aside-sticky': !showToc }]}>
+            <div class="main-view">
+              <slot />
+            </div>
+            <div class:list={['main-aside', { 'position-sticky': !showToc }]}>
+              <div class="card search-card">
+                <SearchBox />
+              </div>
+              <div class="card">
+                <RecentUpdate posts={recentPosts(posts)} />
+              </div>
+              <div class="card">
+                <TrendingTags tags={trendingTags(posts)} />
+              </div>
+              {
+                showToc && (
+                  <div class="card position-sticky">
+                    <div id="post-menu">
+                      <div class="sidebar-panel-box">
+                        <div class="pin" />
+                        <ul class="p-0 sidebar-panel-ul" />
+                      </div>
+                    </div>
+                  </div>
+                )
+              }
+            </div>
+          </div>
+
+          <div id="footer">
+            Powered by <a href="https://astro.build/" target="_blank">Astro</a> | Hosted on <a href="https://pages.github.com/" target="_blank">Github</a>
+          </div>
+        </div>
+      </div>
+
+      <div id="back2top">
+        <span class="bt-line bt-line-first"></span>
+        <span class="bt-line bt-line-last"></span>
+      </div>
+
+      <div id="mask-layer">
+        <div class="mask-layer-box">
+          <div class="mask-layer-img"></div>
+        </div>
+        <div class="mask-layer-btn">
+          <span class="mask-layer-line mask-layer-line-first"></span>
+          <span class="mask-layer-line mask-layer-line-last"></span>
+        </div>
+      </div>
+      <script is:inline>
+        document.addEventListener('keyup', (event) => {
+          if (event.key === 'Escape' || event.keyCode === 27) {
+            const mask = document.querySelector('#mask-layer');
+            if (mask) mask.style.display = 'none';
+          }
+        });
+      </script>
+
+      <SearchPanel posts={search.posts} categories={search.categories} tags={search.tags} />
+    </div>
+
+    <script type="text/javascript" src="/assets/js/jquery-1.11.3.min.js" is:inline></script>
+    <script type="text/javascript" src="/assets/js/common.js" is:inline></script>
+  </body>
+</html>

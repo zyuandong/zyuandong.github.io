@@ -1,0 +1,27 @@
+---
+import { isLocalPreview } from '../lib/jekyll-loader';
+
+interface Props {
+  current?: string;
+}
+
+const { current } = Astro.props;
+const items = [
+  { key: 'home', href: '/home', label: '首页' },
+  ...(isLocalPreview() ? [{ key: 'drafts', href: '/drafts', label: '草稿' }] : []),
+  { key: 'categories', href: '/categories', label: '分类' },
+  { key: 'tags', href: '/tags', label: '标签' },
+  { key: 'archives', href: '/archives', label: '归档' },
+  { key: 'about', href: '/about', label: '关于' },
+];
+---
+
+<ul class="site-menu">
+  {
+    items.map((item) => (
+      <li class:list={['guid-item', { 'is-active': current === item.key }]}>
+        <a href={item.href}>{item.label}</a>
+      </li>
+    ))
+  }
+</ul>

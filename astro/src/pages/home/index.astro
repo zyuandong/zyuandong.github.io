@@ -1,0 +1,11 @@
+---
+import Default from '../../layouts/Default.astro';
+import HomeList from '../../components/HomeList.astro';
+import { getPublishedPosts, paginate } from '../../lib/posts';
+
+const page = paginate(await getPublishedPosts(), 1);
+---
+
+<Default title="Home" alias="首页" current="home">
+  <HomeList {...page} />
+</Default>

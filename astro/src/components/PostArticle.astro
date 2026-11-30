@@ -1,0 +1,54 @@
+---
+import PostMeta from './PostMeta.astro';
+import { postHref, type PostEntry } from '../lib/posts';
+
+interface Props {
+  post: PostEntry;
+  previous?: PostEntry;
+  next?: PostEntry;
+}
+
+const { post, previous, next } = Astro.props;
+---
+
+<div id="post">
+  <div class="card">
+    <div class="post-header">
+      <h1>{post.data.title}</h1>
+      <div class="post-message">
+        <PostMeta post={post} />
+      </div>
+    </div>
+    <div class="line"></div>
+    <div class="post-content">
+      <slot />
+    </div>
+  </div>
+
+  <div id="previous-next-post">
+    <div class="m-r-8 card previous">
+      <div class="text-tip">上一篇</div>
+      {
+        previous ? (
+          <a href={postHref(previous)}>{previous.data.title}</a>
+        ) : (
+          <div class="cursor-not-allowed">--</div>
+        )
+      }
+    </div>
+    <div class="m-l-8 card next">
+      <div class="text-tip">下一篇</div>
+      {
+        next ? (
+          <a href={postHref(next)}>{next.data.title}</a>
+        ) : (
+          <div class="cursor-not-allowed">--</div>
+        )
+      }
+    </div>
+  </div>
+
+  <div class="card">
+    <div id="gitalk-container"></div>
+  </div>
+</div>

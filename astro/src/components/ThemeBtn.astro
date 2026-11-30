@@ -1,0 +1,30 @@
+<span id="theme-btn">
+  <i class="icon-sun cursor-pointer"></i>
+  <i class="icon-moon cursor-pointer"></i>
+</span>
+
+<script is:inline>
+  const $iconSun = document.querySelector('.icon-sun');
+  const $iconMoon = document.querySelector('.icon-moon');
+
+  const toggleTheme = (type) => {
+    document.documentElement.setAttribute('data-theme', type);
+    $iconSun.style.display = 'none';
+    $iconMoon.style.display = 'inline';
+    localStorage.removeItem('theme');
+    if (type === 'dark') {
+      $iconSun.style.display = 'inline';
+      $iconMoon.style.display = 'none';
+      localStorage.setItem('theme', 'dark');
+    }
+  };
+
+  toggleTheme(localStorage.getItem('theme') || 'light');
+
+  document.querySelector('#theme-btn').addEventListener('click', (event) => {
+    const target = event.target;
+    if (!(target instanceof Element)) return;
+    if (target.className.includes('sun')) toggleTheme('light');
+    if (target.className.includes('moon')) toggleTheme('dark');
+  });
+</script>

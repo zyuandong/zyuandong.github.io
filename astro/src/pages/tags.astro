@@ -1,0 +1,73 @@
+---
+import Default from '../layouts/Default.astro';
+import { compareByCountThenName, formatDate, getPublishedPosts, postHref, slugify, tagMap } from '../lib/posts';
+
+const tags = tagMap(await getPublishedPosts())
+  .map(([name, posts]) => ({
+    name,
+    key: slugify(name) || name,
+    count: posts.length,
+    posts,
+  }))
+  .sort(compareByCountThenName);
+---
+
+<Default title="Tags" alias="标签" current="tags">
+  <div id="tags" class="card h-fill">
+    <ul class="tag-inline-block p-0 m-0">
+      {
+        tags.map((tag) => (
+          <li>
+            <a href={`#${encodeURIComponent(tag.key)}`}>
+              <span class="name">{tag.name}</span>
+              <span class="count">{tag.posts.length}</span>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+
+    {
+      tags.map((tag) => (
+        <>
+          <h3 class="tag-anchor-point is-active" data-key={tag.key}>
+            {tag.name}
+          </h3>
+          <ul class="tag-group">
+            {tag.posts.map((post) => (
+              <li>
+                <div class="box">
+                  <a class="title" href={postHref(post)}>
+                    {post.data.title}
+                  </a>
+                  <span class="line-dashed" />
+                  <span class="date text-tip">{formatDate(post.data.date)}</span>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </>
+      ))
+    }
+  </div>
+
+  <script is:inline>
+    const setActiveTag = (key) => {
+      document.querySelectorAll('#tags .tag-anchor-point').forEach((element) => {
+        element.classList.toggle('is-active', !key || element.dataset.key === key);
+      });
+    };
+
+    window.addEventListener('load', () => {
+      const hash = decodeURIComponent(location.hash.slice(1));
+      if (hash) setActiveTag(hash);
+
+      const refresh = () => {
+        setTimeout(() => setActiveTag(decodeURIComponent(location.hash.slice(1))), 100);
+      };
+      document.querySelector('#tags .tag-inline-block')?.addEventListener('click', refresh);
+      document.querySelector('#trending-tags')?.addEventListener('click', refresh);
+      document.querySelector('.search-mask .res-tag-group')?.addEventListener('click', refresh);
+    });
+  </script>
+</Default>

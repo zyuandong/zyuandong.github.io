@@ -1,0 +1,23 @@
+---
+interface Props {
+  tags: { name: string; key: string; count: number }[];
+}
+
+const { tags } = Astro.props;
+---
+
+<div id="trending-tags">
+  <h4 class="p-0 m-0 m-b-8">标签排行</h4>
+  <ul class="tag-inline-block p-0 m-0">
+    {
+      tags.map((tag) => (
+        <li>
+          <a href={`/tags#${encodeURIComponent(tag.key)}`}>
+            <span class="name">{tag.name}</span>
+            <span class="count">{tag.count}</span>
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+</div>

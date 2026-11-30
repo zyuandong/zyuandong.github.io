@@ -1,0 +1,81 @@
+---
+import { buildPager, homeHref } from '../lib/posts';
+
+interface Props {
+  page: number;
+  totalPages: number;
+  totalPosts: number;
+  hrefFor?: (page: number) => string;
+}
+
+const { page, totalPages, totalPosts, hrefFor = homeHref } = Astro.props;
+const pager = buildPager(page, totalPages);
+---
+
+<div id="pagination" style="text-align: center;">
+  <span class="total text-tip">{totalPosts} Posts</span>
+  <span class="pagination-box">
+    {
+      page > 1 ? (
+        <a href={hrefFor(page - 1)} class="previous">
+          <i class="icon-chevron-left" />
+        </a>
+      ) : (
+        <span class="previous btn-not-allowed cursor-not-allowed">
+          <i class="icon-chevron-left" />
+        </span>
+      )
+    }
+
+    <a href={hrefFor(1)} class:list={['number', { 'is-active': page === 1 }]}>1</a>
+
+    {
+      pager.showPrevMore && (
+        <a href={hrefFor(pager.newPrevPage)} class="number prev-page">
+          <span>...</span>
+          <i class="icon-chevrons-left" />
+        </a>
+      )
+    }
+
+    {
+      pager.pagers.map((n) => (
+        <a href={hrefFor(n)} class:list={['number', { 'is-active': page === n }]}>
+          {n}
+        </a>
+      ))
+    }
+
+    {
+      pager.showNextMore && (
+        <a href={hrefFor(pager.newNextPage)} class="number next-page">
+          <span>...</span>
+          <i class="icon-chevrons-right" />
+        </a>
+      )
+    }
+
+    <span class="mobile-page-number text-tip only-sm">{page} / {totalPages}</span>
+
+    {
+      totalPages !== 1 && (
+        <a href={hrefFor(totalPages)} class:list={['number', { 'is-active': page === totalPages }]}>
+          {totalPages}
+        </a>
+      )
+    }
+
+    {
+      page < totalPages ? (
+        <a href={hrefFor(page + 1)} class="next">
+          <i class="icon-chevron-right" />
+        </a>
+      ) : (
+        <span class="next btn-not-allowed cursor-not-allowed">
+          <i class="icon-chevron-right" />
+        </span>
+      )
+    }
+  </span>
+  <span class="page-number text-tip">{page} / {totalPages}</span>
+</div>

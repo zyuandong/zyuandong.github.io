@@ -1,0 +1,25 @@
+---
+import type { PostEntry } from '../lib/posts';
+import { postHref } from '../lib/posts';
+
+interface Props {
+  posts: PostEntry[];
+}
+
+const { posts } = Astro.props;
+---
+
+<div id="recent-update">
+  <h4 class="p-0 m-0 m-b-8">最近更新</h4>
+  <ul class="p-0 m-0">
+    {
+      posts.map((post) => (
+        <li>
+          <a href={postHref(post)} class="f-s-14">
+            {post.data.title}
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+</div>

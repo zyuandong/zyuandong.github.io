@@ -1,0 +1,20 @@
+---
+import Default from '../../layouts/Default.astro';
+import HomeList from '../../components/HomeList.astro';
+import { PAGE_SIZE, getPublishedPosts, paginate } from '../../lib/posts';
+
+export async function getStaticPaths() {
+  const total = (await getPublishedPosts()).length;
+  const totalPages = Math.ceil(total / PAGE_SIZE);
+  return Array.from({ length: Math.max(0, totalPages - 1) }, (_, index) => ({
+    params: { page: String(index + 2) },
+  }));
+}
+
+const pageNumber = Number(Astro.params.page);
+const page = paginate(await getPublishedPosts(), pageNumber);
+---
+
+<Default title="Home" alias="首页" current="home">
+  <HomeList {...page} />
+</Default>

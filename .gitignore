@@ -1,6 +1,10 @@
 _site/
 _drafts/
 
+astro/dist/
+astro/.astro/
+.pnpm-store/
+
 .DS_store
 .idea/
 .jekyll-cache/

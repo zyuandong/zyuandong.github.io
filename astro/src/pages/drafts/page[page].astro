@@ -1,0 +1,25 @@
+---
+import Default from '../../layouts/Default.astro';
+import HomeList from '../../components/HomeList.astro';
+import { PAGE_SIZE, draftHref, getDraftPosts, paginate } from '../../lib/posts';
+import { isLocalPreview } from '../../lib/jekyll-loader';
+
+export async function getStaticPaths() {
+  if (!isLocalPreview()) return [];
+  const totalPages = Math.ceil((await getDraftPosts()).length / PAGE_SIZE);
+  return Array.from({ length: Math.max(0, totalPages - 1) }, (_, index) => ({
+    params: { page: String(index + 2) },
+  }));
+}
+
+if (!isLocalPreview()) {
+  return Astro.redirect('/404');
+}
+
+const pageNumber = Number(Astro.params.page);
+const page = paginate(await getDraftPosts(), pageNumber);
+---
+
+<Default title="Drafts" alias="草稿" current="drafts">
+  <HomeList {...page} hrefFor={draftHref} />
+</Default>

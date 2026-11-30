@@ -1,0 +1,71 @@
+---
+import Default from '../layouts/Default.astro';
+import { getPublishedPosts, isoDay, postHref } from '../lib/posts';
+
+const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const posts = await getPublishedPosts();
+const blocks: Array<
+  | { type: 'year'; value: string; hasNewer: boolean }
+  | { type: 'month'; value: string }
+  | { type: 'post'; title: string; href: string; day: string; iso: string }
+> = [];
+
+let year = '';
+let month = '';
+for (const post of posts) {
+  const postYear = String(post.data.date.getFullYear());
+  const postMonth = months[post.data.date.getMonth()];
+  if (postYear !== year) {
+    blocks.push({ type: 'year', value: postYear, hasNewer: year !== '' });
+    year = postYear;
+    month = '';
+  }
+  if (postMonth !== month) {
+    blocks.push({ type: 'month', value: postMonth });
+    month = postMonth;
+  }
+  blocks.push({
+    type: 'post',
+    title: post.data.title,
+    href: postHref(post),
+    day: String(post.data.date.getDate()).padStart(2, '0'),
+    iso: isoDay(post.data.date),
+  });
+}
+---
+
+<Default title="Archives" alias="归档" current="archives">
+  <div id="archives" class="card h-fill">
+    {
+      blocks.map((block) => {
+        if (block.type === 'year') {
+          return (
+            <div class="year">
+              {block.value}
+              {block.hasNewer && <span class="line" />}
+            </div>
+          );
+        }
+        if (block.type === 'month') {
+          return (
+            <div class="month">
+              {block.value}
+              <span class="line" />
+            </div>
+          );
+        }
+        return (
+          <div class="day-title">
+            <span class="day text-tip" title={block.iso}>
+              {block.day}
+              <span class="line" />
+            </span>
+            <span class="title" title={block.title}>
+              <a href={block.href}>{block.title}</a>
+            </span>
+          </div>
+        );
+      })
+    }
+  </div>
+</Default>

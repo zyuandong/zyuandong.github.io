@@ -1,0 +1,16 @@
+---
+import Default from '../../layouts/Default.astro';
+import HomeList from '../../components/HomeList.astro';
+import { draftHref, getDraftPosts, paginate } from '../../lib/posts';
+import { isLocalPreview } from '../../lib/jekyll-loader';
+
+if (!isLocalPreview()) {
+  return Astro.redirect('/404');
+}
+
+const page = paginate(await getDraftPosts(), 1);
+---
+
+<Default title="Drafts" alias="草稿" current="drafts">
+  <HomeList {...page} hrefFor={draftHref} />
+</Default>

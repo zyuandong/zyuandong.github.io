@@ -1,0 +1,34 @@
+---
+import PostMeta from './PostMeta.astro';
+import Pagination from './Pagination.astro';
+import { postHref, type PostEntry } from '../lib/posts';
+
+interface Props {
+  posts: PostEntry[];
+  page: number;
+  totalPages: number;
+  totalPosts: number;
+  hrefFor?: (page: number) => string;
+}
+
+const { posts, page, totalPages, totalPosts, hrefFor } = Astro.props;
+---
+
+<div id="home">
+  {
+    posts.map((post) => (
+      <div class="card m-b-16">
+        <div class="post-item">
+          <h1 class="m-t-0 m-b-8">
+            <a href={postHref(post)}>{post.data.title}</a>
+          </h1>
+          <div class="post-content">{post.data.excerpt}</div>
+          <div class="post-message text-tip p-t-16 p-b-0">
+            <PostMeta post={post} />
+          </div>
+        </div>
+      </div>
+    ))
+  }
+  <Pagination page={page} totalPages={totalPages} totalPosts={totalPosts} hrefFor={hrefFor} />
+</div>

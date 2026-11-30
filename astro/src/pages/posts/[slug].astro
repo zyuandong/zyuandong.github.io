@@ -1,0 +1,26 @@
+---
+import { render } from 'astro:content';
+import Default from '../../layouts/Default.astro';
+import PostArticle from '../../components/PostArticle.astro';
+import { getPublishedPosts, neighbors } from '../../lib/posts';
+
+export async function getStaticPaths() {
+  const posts = await getPublishedPosts();
+  return posts.map((post) => ({ params: { slug: post.id } }));
+}
+
+const slug = Astro.params.slug;
+const posts = await getPublishedPosts();
+const post = posts.find((item) => item.id === slug);
+if (!post || !slug) {
+  return Astro.redirect('/404');
+}
+const { Content } = await render(post);
+const { previous, next } = neighbors(posts, post.id);
+---
+
+<Default title={post.data.title} showToc>
+  <PostArticle post={post} previous={previous} next={next}>
+    <Content />
+  </PostArticle>
+</Default>

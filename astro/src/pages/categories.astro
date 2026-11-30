@@ -1,0 +1,65 @@
+---
+import Default from '../layouts/Default.astro';
+import { formatDate, getPublishedPosts, groupCategories, postHref } from '../lib/posts';
+
+const groups = groupCategories(await getPublishedPosts());
+---
+
+<Default title="Categories" alias="分类" current="categories">
+  <div id="categories" class="card h-fill">
+    <ul class="tabs p-0 m-0">
+      {
+        groups.map((group) => (
+          <li data-key={group.key} class="cursor-pointer">
+            <h3 class="p-0 m-0">
+              <span>{group.name}</span> <span class="text-tip">{group.posts.length}</span>
+            </h3>
+          </li>
+        ))
+      }
+    </ul>
+
+    {
+      groups.map((group) => (
+        <ul class="category-group" data-key={group.key}>
+          {group.posts.map((post) => (
+            <li>
+              <div class="box">
+                <a class="title" href={postHref(post)}>
+                  {post.data.title}
+                </a>
+                <span class="line-dashed" />
+                <span class="date text-tip">{formatDate(post.data.date)}</span>
+              </div>
+            </li>
+          ))}
+        </ul>
+      ))
+    }
+  </div>
+
+  <script is:inline>
+    window.addEventListener('load', () => {
+      const tabs = document.querySelector('#categories .tabs');
+      if (!tabs) return;
+      const items = [...tabs.querySelectorAll('li')];
+      const groups = [...document.querySelectorAll('#categories .category-group')];
+      const show = (key) => {
+        items.forEach((item) => item.classList.toggle('is-active', item.dataset.key === key));
+        groups.forEach((group) => {
+          group.style.display = group.dataset.key === key ? 'block' : 'none';
+        });
+      };
+      const hash = decodeURIComponent(location.hash.slice(1));
+      const initial = items.some((item) => item.dataset.key === hash) ? hash : items[0]?.dataset.key;
+      if (initial) show(initial);
+      tabs.addEventListener('click', (event) => {
+        const item = event.target.closest('li');
+        if (!item) return;
+        const key = item.dataset.key;
+        history.replaceState(null, '', `#${encodeURIComponent(key)}`);
+        show(key);
+      });
+    });
+  </script>
+</Default>

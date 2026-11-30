@@ -1,0 +1,48 @@
+---
+import type { PostEntry } from '../lib/posts';
+import { formatDate, isoDay, slugify } from '../lib/posts';
+
+interface Props {
+  post: PostEntry;
+}
+
+const { post } = Astro.props;
+const categoryKey = slugify(post.data.category) || post.data.category;
+---
+
+{
+  post.data.date && (
+    <span class="date m-r-16" title={isoDay(post.data.date)}>
+      <i class="icon-calendar-o" /> {formatDate(post.data.date)}
+    </span>
+  )
+}
+{
+  post.data.category && (
+    <span class="category m-r-16">
+      <i class="icon-folder-open" /> <a
+        href={post.data.draft ? '/drafts' : `/categories#${encodeURIComponent(categoryKey)}`}
+        class="title-category"
+      >
+        {post.data.category}
+      </a>
+    </span>
+  )
+}
+{
+  post.data.tags.length > 0 && (
+    <>
+      <i class={post.data.tags.length === 1 ? 'icon-tag' : 'icon-tags'} /> {post.data.tags.map((tag, index) => {
+        const key = slugify(tag) || tag;
+        return (
+          <>
+            <a href={`/tags#${encodeURIComponent(key)}`} class="title-tag">
+              {tag}
+            </a>
+            {index < post.data.tags.length - 1 && '、'}
+          </>
+        );
+      })}
+    </>
+  )
+}
