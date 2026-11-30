@@ -1,4 +1,4 @@
-# My Blog
+# Blog
 
 ## TODO
 
@@ -12,10 +12,8 @@
 - [x] [pagination]: RWD
 - [x] [layout]: aside : main container
 
-## 本地启动预览
+## Preview
 
-`jekyll s` 或者 `jekyll s --drafts`
-
-## 文档标题自动排序
-
-`node autoSerialNumber.js <fileName?>`
+```bash
+pnpm dev
+```

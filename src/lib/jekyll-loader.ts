@@ -5,7 +5,7 @@ import matter from 'gray-matter';
 import type { Loader } from 'astro/loaders';
 import { dateFromFilename, makeExcerpt, preprocessLiquid, slugFromFilename } from './liquid';
 
-const repoRoot = fileURLToPath(new URL('../../../', import.meta.url));
+const repoRoot = fileURLToPath(new URL('../../', import.meta.url));
 
 export function isLocalPreview() {
   return import.meta.env.DEV || process.env.NODE_ENV === 'development';
@@ -85,7 +85,7 @@ export function jekyllLoader(options: { dirName: '_posts' | '_drafts'; draft: bo
         const body = preprocessLiquid(parsed.content);
         const data = await parseData({
           id,
-          filePath: path.relative(path.join(repoRoot, 'astro'), file),
+          filePath: path.relative(repoRoot, file),
           data: {
             title: typeof parsed.data.title === 'string' && parsed.data.title.trim()
               ? parsed.data.title.trim()
@@ -104,7 +104,7 @@ export function jekyllLoader(options: { dirName: '_posts' | '_drafts'; draft: bo
           id,
           data,
           body,
-          filePath: path.relative(path.join(repoRoot, 'astro'), file),
+          filePath: path.relative(repoRoot, file),
           rendered,
           digest: generateDigest(raw),
         });

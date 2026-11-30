@@ -2,7 +2,7 @@ import { createReadStream, existsSync, statSync, cpSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const assetsRoot = fileURLToPath(new URL('../../assets', import.meta.url));
+const assetsRoot = fileURLToPath(new URL('../assets', import.meta.url));
 
 const MIME = {
   '.css': 'text/css; charset=utf-8',
