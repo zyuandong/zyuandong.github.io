@@ -1,6 +1,12 @@
-.post-content .astro-code {
-  padding: 0.16rem;
+#post .post-content .astro-code {
+  margin: 0.16rem 0;
+  padding: 0.12rem 0;
   overflow: auto;
+  border-radius: 0.04rem;
+  line-height: 0.22rem;
+  white-space: pre;
+  word-break: normal;
+  tab-size: 2;
 }
 
 html[data-theme='light'] .astro-code,
@@ -21,16 +27,48 @@ html[data-theme='dark'] .astro-code span {
   text-decoration: var(--shiki-dark-text-decoration) !important;
 }
 
-.post-content .astro-code code {
-  counter-reset: step;
+/* 浅色卡片本身是白色，github-light 的底也是白色，代码块会融进正文 */
+html[data-theme='light'] #post .post-content .astro-code {
+  --shiki-light-bg: #f6f8fa !important;
 }
 
-.post-content .astro-code code .line::before {
+#post .post-content .astro-code code {
+  display: block;
+  counter-reset: step;
+  white-space: pre;
+  word-break: normal;
+}
+
+/* 抵消全站 .line 分隔线（高度 0.03rem、上下大外边距）。
+   行用 inline-block 撑开到内容宽度，行号才能在横向滚动时贴在左侧。 */
+#post .post-content .astro-code .line {
+  display: inline-block;
+  width: max-content;
+  min-width: 100%;
+  height: auto;
+  margin: 0;
+  line-height: 0.22rem;
+  white-space: pre;
+  vertical-align: top;
+}
+
+#post .post-content .astro-code code .line::before {
   content: counter(step);
   counter-increment: step;
-  width: 1.5rem;
-  margin-right: 1rem;
+  width: 0.4rem;
+  margin-right: 0.16rem;
   display: inline-block;
   text-align: right;
-  color: #999;
+  color: #8b949e;
+  position: sticky;
+  left: 0;
+  user-select: none;
+}
+
+html[data-theme='light'] #post .post-content .astro-code code .line::before {
+  background-color: var(--shiki-light-bg);
+}
+
+html[data-theme='dark'] #post .post-content .astro-code code .line::before {
+  background-color: var(--shiki-dark-bg);
 }
